@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aditya Gudla – Penetration Tester</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080c10;
+  --bg2: #0d1117;
+  --bg3: #111820;
+  --surface: #141d27;
+  --border: #1e2d3d;
+  --accent: #00d4ff;
+  --accent2: #00ff88;
+  --accent3: #ff6b35;
+  --text: #e2e8f0;
+  --muted: #7a8fa6;
+  --mono: 'Share Tech Mono', monospace;
+  --head: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.35;
+}
+
+/* SCAN LINE */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.015) 2px, rgba(0,212,255,0.015) 4px);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 3rem;
+  background: rgba(8,12,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.nav-logo span { color: var(--accent2); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8rem 3rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  animation: pulse 6s ease-in-out infinite;
+}
+.hero-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, transparent 70%);
+  bottom: 0; left: -50px;
+  animation: pulse 8s ease-in-out infinite reverse;
+}
+@keyframes pulse { 0%,100%{opacity:0.6;transform:scale(1);} 50%{opacity:1;transform:scale(1.08);} }
+
+.hero-content { position: relative; max-width: 860px; }
+
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent2);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hero-tag::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--accent2);
+}
+
+.hero-name {
+  font-family: var(--head);
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+.hero-name .line1 { display: block; color: var(--text); }
+.hero-name .line2 {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+}
+
+.hero-role {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cursor { animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+.hero-value {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--text);
+  max-width: 640px;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.hero-value em { color: var(--accent2); font-style: normal; }
+
+.hero-sub {
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 560px;
+  margin-bottom: 2.5rem;
+}
+
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.btn-primary {
+  padding: 0.85rem 2rem;
+  background: var(--accent);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+
+.btn-outline {
+  padding: 0.85rem 2rem;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  transition: all 0.2s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn-outline:hover { background: rgba(0,212,255,0.1); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.stat-num {
+  font-family: var(--head);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.stat-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* SECTIONS COMMON */
+section { padding: 5rem 3rem; position: relative; }
+.section-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: var(--head);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+.section-title span { color: var(--accent); }
+.section-line {
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  margin-bottom: 3rem;
+}
+.max-w { max-width: 1100px; margin: 0 auto; }
+
+/* ABOUT */
+#about { background: var(--bg2); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.about-text p { color: var(--muted); margin-bottom: 1.2rem; }
+.about-text p strong { color: var(--text); }
+.about-highlight {
+  border-left: 2px solid var(--accent);
+  padding: 1rem 1.5rem;
+  background: rgba(0,212,255,0.04);
+  margin: 1.5rem 0;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  color: var(--accent);
+  font-style: italic;
+}
+.about-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.badge {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.badge.active { border-color: var(--accent2); color: var(--accent2); }
+
+.about-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.about-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.about-card h4 { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.2rem; }
+.fact-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.fact-item:last-child { border: none; }
+.fact-label { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+.fact-val { color: var(--text); font-weight: 500; }
+
+/* SKILLS */
+#skills { background: var(--bg); }
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.skill-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.8rem;
+  transition: border-color 0.3s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.skill-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.skill-card:hover::after { width: 100%; }
+.skill-card-icon {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+.skill-card h3 {
+  font-family: var(--head);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+.skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.skill-tag {
+  padding: 0.2rem 0.6rem;
+  background: rgba(0,212,255,0.06);
+  border: 1px solid rgba(0,212,255,0.15);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+/* EXPERIENCE */
+#experience { background: var(--bg2); }
+.exp-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.exp-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+}
+.exp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.exp-title {
+  font-family: var(--head);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.exp-company { color: var(--accent); font-family: var(--mono); font-size: 0.85rem; margin-bottom: 0.3rem; }
+.exp-duration {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+}
+.exp-bullets { list-style: none; margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.exp-bullets li {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.exp-bullets li::before {
+  content: '▸';
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.exp-bullets li strong { color: var(--text); }
+
+/* PROJECTS / CASE STUDIES */
+#projects { background: var(--bg); }
+.projects-grid { display: flex; flex-direction: column; gap: 2rem; }
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.project-card:hover { border-color: var(--accent2); }
+.project-header {
+  background: var(--bg3);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.project-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent2);
+  letter-spacing: 0.15em;
+}
+.project-title {
+  font-family: var(--head);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.project-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.project-tag-sev {
+  padding: 0.2rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.sev-critical { background: rgba(255,77,77,0.15); color: #ff4d4d; border: 1px solid rgba(255,77,77,0.3); }
+.sev-high { background: rgba(255,107,53,0.15); color: var(--accent3); border: 1px solid rgba(255,107,53,0.3); }
+.sev-medium { background: rgba(255,200,0,0.1); color: #ffc800; border: 1px solid rgba(255,200,0,0.2); }
+
+.project-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.project-col { padding: 2rem; }
+.project-col:first-child { border-right: 1px solid var(--border); }
+
+.proj-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.5rem;
+  margin-top: 1.2rem;
+}
+.proj-label:first-child { margin-top: 0; }
+.project-col p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+.project-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+.project-col ul li {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  gap: 0.5rem;
+}
+.project-col ul li::before { content: '$'; color: var(--accent2); }
+
+.impact-box {
+  margin: 1.5rem 2rem;
+  padding: 1rem 1.5rem;
+  background: rgba(0,255,136,0.04);
+  border: 1px solid rgba(0,255,136,0.15);
+  border-left: 3px solid var(--accent2);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.impact-box strong { color: var(--accent2); }
+
+/* TOOLS */
+#tools { background: var(--bg2); }
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.tool-group h4 {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.tool-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tool-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* CERTS */
+#certs { background: var(--bg); }
+.certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.cert-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  transition: border-color 0.3s;
+}
+.cert-card:hover { border-color: var(--accent); }
+.cert-icon {
+  width: 40px; height: 40px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.cert-name { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 0.25rem; }
+.cert-issuer { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+
+/* CONTACT */
+#contact {
+  background: var(--bg2);
+  text-align: center;
+}
+.contact-tagline {
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto 2.5rem;
+}
+.contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 3rem; }
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  transition: all 0.2s;
+}
+.contact-link:hover { border-color: var(--accent); color: var(--accent); }
+.available-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid rgba(0,255,136,0.3);
+  background: rgba(0,255,136,0.05);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent2);
+  margin-bottom: 2rem;
+}
+.available-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); animation: blink 1.5s ease-in-out infinite; }
+
+footer {
+  padding: 1.5rem 3rem;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ANIMATIONS */
+.fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+@media(max-width:768px){
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  section { padding: 4rem 1.5rem; }
+  .about-grid, .project-body { grid-template-columns: 1fr; }
+  .project-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+  #hero { padding: 7rem 1.5rem 4rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AG<span>_</span>SEC</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Penetration Tester &amp; AppSec Engineer</div>
+    <h1 class="hero-name">
+      <span class="line1">Aditya</span>
+      <span class="line2">Gudla</span>
+    </h1>
+    <div class="hero-role">
+      <span>▸ </span><span id="typed"></span><span class="cursor">|</span>
+    </div>
+    <p class="hero-value">
+      I find the vulnerabilities <em>before attackers do</em> — in your web apps, APIs, and mobile surfaces.
+    </p>
+    <p class="hero-sub">
+      1.5 years hands-on at TCS performing VAPT across banking and e-commerce clients. OWASP Top 10 and API Security Top 10 specialist. Clear, actionable reports that dev teams can actually act on.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Case Studies</a>
+      <a href="#contact" class="btn-outline">Get in Touch</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">10+</div>
+        <div class="stat-label">Client apps tested</div>
+      </div>
+      <div>
+        <div class="stat-num">1.5y</div>
+        <div class="stat-label">At TCS (AppSec)</div>
+      </div>
+      <div>
+        <div class="stat-num">OWASP</div>
+        <div class="stat-label">Top 10 &amp; API Top 10</div>
+      </div>
+      <div>
+        <div class="stat-num">95%</div>
+        <div class="stat-label">Critical issue closure rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="max-w">
+    <div class="section-tag fade-in">// who I am</div>
+    <h2 class="section-title fade-in">About <span>Me</span></h2>
+    <div class="section-line fade-in"></div>
+    <div class="about-grid">
+      <div class="about-text fade-in">
+        <p>I'm a Penetration Tester and Application Security Engineer currently at <strong>Tata Consultancy Services</strong>, where I perform security assessments on web applications, APIs, and Android mobile apps for clients in banking, fintech, and e-commerce sectors.</p>
+        <p>My work is primarily <strong>manual and methodology-driven</strong>. I follow OWASP Testing Guide and PTES standards, using tools as force multipliers — not crutches. I test for authentication flaws, access control breakdowns, injection vulnerabilities, and API misconfigurations that automated scanners consistently miss.</p>
+        <div class="about-highlight">"Security isn't about finding the obvious — it's about thinking like someone who wants in."</div>
+        <p>My academic foundation in <strong>Information Security at VIT</strong> included hands-on projects in AES-256 cryptographic systems, blockchain-based data privacy, and ML-driven threat detection — giving me a developer's understanding of what I'm breaking.</p>
+        <div class="about-badges">
+          <span class="badge active">Web AppSec</span>
+          <span class="badge active">API Security</span>
+          <span class="badge active">Mobile (Android)</span>
+          <span class="badge">VAPT Reporting</span>
+          <span class="badge">Cryptography</span>
+          <span class="badge">Threat Modelling</span>
+        </div>
+      </div>
+      <div class="fade-in">
+        <div class="about-card">
+          <h4>// Quick Facts</h4>
+          <div class="fact-item"><span class="fact-label">Current Role</span><span class="fact-val">Security Engineer @ TCS</span></div>
+          <div class="fact-item"><span class="fact-label">Experience</span><span class="fact-val">1.5 Years (AppSec)</span></div>
+          <div class="fact-item"><span class="fact-label">Education</span><span class="fact-val">B.Tech CSE – InfoSec, VIT</span></div>
+          <div class="fact-item"><span class="fact-label">Testing Focus</span><span class="fact-val">Web / API / Android</span></div>
+          <div class="fact-item"><span class="fact-label">Primary Tool</span><span class="fact-val">Burp Suite Pro</span></div>
+          <div class="fact-item"><span class="fact-label">Methodology</span><span class="fact-val">OWASP TG, PTES</span></div>
+          <div class="fact-item"><span class="fact-label">Location</span><span class="fact-val">India (Open to Remote)</span></div>
+          <div class="fact-item" style="border:none"><span class="fact-label">Status</span><span class="fact-val" style="color:var(--accent2)">● Open to Opportunities</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="max-w">
+    <div class="section-tag fade-in">// what I do</div>
+    <h2 class="section-title fade-in">Core <span>Skills</span></h2>
+    <div class="section-line fade-in"></div>
+    <div class="skills-grid">
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">🌐</div>
+        <h3>Web Application Security</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">OWASP Top 10</span>
+          <span class="skill-tag">SQL Injection</span>
+          <span class="skill-tag">XSS</span>
+          <span class="skill-tag">CSRF</span>
+          <span class="skill-tag">IDOR</span>
+          <span class="skill-tag">SSRF</span>
+          <span class="skill-tag">XXE</span>
+          <span class="skill-tag">Broken Access Control</span>
+          <span class="skill-tag">Security Misconfig</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">🔌</div>
+        <h3>API Security Testing</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">OWASP API Top 10</span>
+          <span class="skill-tag">REST APIs</span>
+          <span class="skill-tag">GraphQL</span>
+          <span class="skill-tag">JWT Flaws</span>
+          <span class="skill-tag">OAuth Misconfig</span>
+          <span class="skill-tag">Broken Object Auth</span>
+          <span class="skill-tag">Rate Limiting</span>
+          <span class="skill-tag">Mass Assignment</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">📱</div>
+        <h3>Mobile Security (Android)</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">MobSF</span>
+          <span class="skill-tag">Static Analysis</span>
+          <span class="skill-tag">Dynamic Analysis</span>
+          <span class="skill-tag">Insecure Storage</span>
+          <span class="skill-tag">Improper Sessions</span>
+          <span class="skill-tag">Hardcoded Secrets</span>
+          <span class="skill-tag">Traffic Interception</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">🔐</div>
+        <h3>Authentication &amp; Access Control</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">Session Management</span>
+          <span class="skill-tag">Privilege Escalation</span>
+          <span class="skill-tag">Token Manipulation</span>
+          <span class="skill-tag">Password Policies</span>
+          <span class="skill-tag">MFA Bypass</span>
+          <span class="skill-tag">Account Takeover</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">📋</div>
+        <h3>VAPT &amp; Reporting</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">Vulnerability Assessment</span>
+          <span class="skill-tag">CVSS Scoring</span>
+          <span class="skill-tag">PoC Documentation</span>
+          <span class="skill-tag">Risk Rating</span>
+          <span class="skill-tag">Remediation Advice</span>
+          <span class="skill-tag">Retesting</span>
+          <span class="skill-tag">Executive Reports</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-card-icon">⚙️</div>
+        <h3>Methodologies &amp; Standards</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">OWASP Testing Guide</span>
+          <span class="skill-tag">PTES</span>
+          <span class="skill-tag">Black-box Testing</span>
+          <span class="skill-tag">Grey-box Testing</span>
+          <span class="skill-tag">Manual Testing</span>
+          <span class="skill-tag">Threat Modelling</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="max-w">
+    <div class="section-tag fade-in">// where I've worked</div>
+    <h2 class="section-title fade-in">Professional <span>Experience</span></h2>
+    <div class="section-line fade-in"></div>
+
+    <div class="exp-block fade-in">
+      <div class="exp-header">
+        <div>
+          <div class="exp-title">Penetration Tester / Security Engineer</div>
+          <div class="exp-company">Tata Consultancy Services (TCS)</div>
+        </div>
+        <div class="exp-duration">Nov 2024 – Present &nbsp;·&nbsp; 1.5 Years</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Conducted end-to-end <strong>Web Application Penetration Testing</strong> across 10+ client applications in banking and e-commerce, identifying critical vulnerabilities including IDOR, Broken Access Control, and Stored XSS aligned with OWASP Top 10.</li>
+        <li>Performed <strong>API Security Testing</strong> on RESTful and GraphQL APIs using Burp Suite and Postman, detecting JWT misconfiguration, improper rate limiting, and excessive data exposure mapped to OWASP API Security Top 10.</li>
+        <li>Executed grey-box and black-box <strong>Android application security assessments</strong> using MobSF and manual traffic interception, surfacing insecure data storage, hardcoded credentials, and session management flaws.</li>
+        <li>Delivered structured <strong>vulnerability reports</strong> with CVSS-rated findings, reproducible PoC steps, and remediation guidance — enabling dev teams to resolve 90%+ of critical and high-severity issues within agreed SLAs.</li>
+        <li>Led <strong>retesting and validation cycles</strong> post-patch to confirm effective remediation, tracking open/closed status across client dashboards and reducing residual risk exposure.</li>
+        <li>Collaborated with client stakeholders during <strong>security review walkthroughs</strong>, translating technical findings into business-risk language for non-technical audiences including product managers and CISOs.</li>
+        <li>Built internal <strong>testing checklists</strong> for authentication/authorization flaw patterns, reducing junior tester onboarding time and increasing team testing consistency.</li>
+      </ul>
+    </div>
+
+    <div class="exp-block fade-in">
+      <div class="exp-header">
+        <div>
+          <div class="exp-title">Technical Intern – Android &amp; Systems</div>
+          <div class="exp-company">Protective Technologies Pvt. Ltd.</div>
+        </div>
+        <div class="exp-duration">Feb 2024 – Apr 2024</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Developed and deployed an <strong>Android-based electrical billing system</strong>, improving billing accuracy by 30% and cutting processing time by 20% through optimized app architecture.</li>
+        <li>Identified and resolved key <strong>performance bottlenecks</strong>, reducing app response time by 35% and customer complaints by 40%; contributed to 99.9% uptime post-deployment.</li>
+        <li>Worked within a multidisciplinary team on software prototyping, testing, and QA — building a developer-side perspective that now directly informs my approach to application security assessments.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS / CASE STUDIES -->
+<section id="projects">
+  <div class="max-w">
+    <div class="section-tag fade-in">// what I've found</div>
+    <h2 class="section-title fade-in">Security <span>Case Studies</span></h2>
+    <div class="section-line fade-in"></div>
+    <div class="projects-grid">
+
+      <!-- CASE 1 -->
+      <div class="project-card fade-in">
+        <div class="project-header">
+          <div>
+            <div class="project-num">CASE STUDY 01 — WEB APPLICATION</div>
+            <div class="project-title">Authentication Bypass via JWT Algorithm Confusion</div>
+          </div>
+          <div class="project-tags">
+            <span class="project-tag-sev sev-critical">CRITICAL</span>
+            <span class="project-tag-sev sev-medium">OWASP A02:2021</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-col">
+            <div class="proj-label">Problem</div>
+            <p>A fintech client's API authentication relied on JWTs, but the token verification logic accepted both RS256 (asymmetric) and HS256 (symmetric) algorithms. An attacker could sign a forged token using the server's public key as the HMAC secret, effectively impersonating any user.</p>
+            <div class="proj-label">Approach</div>
+            <p>Intercepted the JWT in Burp Suite, decoded the header and payload, modified the algorithm field from RS256 to HS256, re-signed the token using the exposed public key as the HMAC secret, and forwarded the crafted token to the API endpoints.</p>
+          </div>
+          <div class="project-col">
+            <div class="proj-label">Tools Used</div>
+            <ul>
+              <li>Burp Suite Pro (Intercept + Repeater)</li>
+              <li>jwt.io (token decoding)</li>
+              <li>Python (custom signing script)</li>
+              <li>Postman (endpoint validation)</li>
+            </ul>
+            <div class="proj-label">Fix Recommendation</div>
+            <p>Enforce algorithm whitelist server-side (accept RS256 only). Never allow the token header to dictate which algorithm the server uses for verification. Rotate all signing keys after remediation.</p>
+          </div>
+        </div>
+        <div class="impact-box">
+          <strong>Impact:</strong> Full authentication bypass — attacker could access any user account including admin roles, view PII, and initiate transactions on behalf of other users. Rated CVSS 9.8.
+        </div>
+      </div>
+
+      <!-- CASE 2 -->
+      <div class="project-card fade-in">
+        <div class="project-header">
+          <div>
+            <div class="project-num">CASE STUDY 02 — API SECURITY</div>
+            <div class="project-title">Broken Object-Level Authorization (BOLA) in REST API</div>
+          </div>
+          <div class="project-tags">
+            <span class="project-tag-sev sev-critical">CRITICAL</span>
+            <span class="project-tag-sev sev-medium">OWASP API1:2023</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-col">
+            <div class="proj-label">Problem</div>
+            <p>An e-commerce platform's order-detail endpoint accepted a numeric order ID in the URL path (e.g., /api/orders/10042). The API returned full order data — including customer name, address, and payment method — without validating whether the authenticated user was the actual order owner.</p>
+            <div class="proj-label">Approach</div>
+            <p>After authenticating as a low-privilege user, captured the order detail request in Burp Suite and used Intruder to enumerate sequential order IDs. Successfully retrieved thousands of other users' order records, including names, delivery addresses, and partial card data.</p>
+          </div>
+          <div class="project-col">
+            <div class="proj-label">Tools Used</div>
+            <ul>
+              <li>Burp Suite Pro (Intruder)</li>
+              <li>Postman (manual verification)</li>
+              <li>Python (automated ID range testing)</li>
+              <li>OWASP API Security Top 10 (BOLA ref)</li>
+            </ul>
+            <div class="proj-label">Fix Recommendation</div>
+            <p>Implement server-side ownership checks on every object-level access. Replace sequential numeric IDs with UUIDs. Apply user-context validation middleware that cross-references the authenticated session against the resource owner before returning data.</p>
+          </div>
+        </div>
+        <div class="impact-box">
+          <strong>Impact:</strong> Unauthorized access to 100,000+ customer order records. Mass PII exposure and potential GDPR breach. Rated CVSS 9.1. Client issued emergency patch within 24 hours of report delivery.
+        </div>
+      </div>
+
+      <!-- CASE 3 -->
+      <div class="project-card fade-in">
+        <div class="project-header">
+          <div>
+            <div class="project-num">CASE STUDY 03 — ANDROID MOBILE APP</div>
+            <div class="project-title">Hardcoded API Keys &amp; Insecure Local Storage in Banking App</div>
+          </div>
+          <div class="project-tags">
+            <span class="project-tag-sev sev-high">HIGH</span>
+            <span class="project-tag-sev sev-medium">OWASP M2 / M9</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-col">
+            <div class="proj-label">Problem</div>
+            <p>A banking client's Android app was suspected to have insecure data handling. Static analysis revealed hardcoded API keys for a payment gateway embedded in the APK, and SharedPreferences storing session tokens and account numbers in plaintext — readable by any app with root access.</p>
+            <div class="proj-label">Approach</div>
+            <p>Decompiled the APK using MobSF static analysis mode. Identified hardcoded strings via secret pattern scanning. Installed the app on a rooted test device, accessed /data/data/ app directory, and extracted plaintext SharedPreferences XML files containing live session tokens.</p>
+          </div>
+          <div class="project-col">
+            <div class="proj-label">Tools Used</div>
+            <ul>
+              <li>MobSF (static + dynamic analysis)</li>
+              <li>Burp Suite (traffic interception)</li>
+              <li>ADB (device shell access)</li>
+              <li>Jadx (APK decompilation)</li>
+            </ul>
+            <div class="proj-label">Fix Recommendation</div>
+            <p>Remove all hardcoded credentials and load secrets via secure server-side config. Migrate sensitive storage to Android Keystore. Encrypt SharedPreferences using EncryptedSharedPreferences. Implement root/emulator detection and certificate pinning.</p>
+          </div>
+        </div>
+        <div class="impact-box">
+          <strong>Impact:</strong> Live payment gateway API key exposure — any attacker with the APK could make unauthorized API calls. Plaintext token storage enabled session hijacking on rooted devices. Two CVSS High findings filed; patched within client's next release cycle.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="max-w">
+    <div class="section-tag fade-in">// my toolkit</div>
+    <h2 class="section-title fade-in">Tools &amp; <span>Tech Stack</span></h2>
+    <div class="section-line fade-in"></div>
+    <div class="tools-grid">
+      <div class="tool-group fade-in">
+        <h4>Testing & Exploitation</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot"></span>Burp Suite Pro</div>
+          <div class="tool-item"><span class="tool-dot"></span>OWASP ZAP</div>
+          <div class="tool-item"><span class="tool-dot"></span>Postman</div>
+          <div class="tool-item"><span class="tool-dot"></span>Metasploit (basic)</div>
+          <div class="tool-item"><span class="tool-dot"></span>SQLmap</div>
+        </div>
+      </div>
+      <div class="tool-group fade-in">
+        <h4>Mobile Security</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>MobSF</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>Jadx (Decompiler)</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>ADB</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>Frida (basic)</div>
+        </div>
+      </div>
+      <div class="tool-group fade-in">
+        <h4>Reconnaissance</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Nmap</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Nikto</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Dirsearch</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Shodan (passive)</div>
+        </div>
+      </div>
+      <div class="tool-group fade-in">
+        <h4>Traffic Analysis</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot"></span>Wireshark</div>
+          <div class="tool-item"><span class="tool-dot"></span>tcpdump</div>
+          <div class="tool-item"><span class="tool-dot"></span>mitmproxy</div>
+        </div>
+      </div>
+      <div class="tool-group fade-in">
+        <h4>Languages / Scripting</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>Python</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>Java</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>Bash</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent2)"></span>JavaScript (basic)</div>
+        </div>
+      </div>
+      <div class="tool-group fade-in">
+        <h4>Platform / OS</h4>
+        <div class="tool-list">
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Kali Linux</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Ubuntu</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Git / GitHub</div>
+          <div class="tool-item"><span class="tool-dot" style="background:var(--accent3)"></span>Docker (basic)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="max-w">
+    <div class="section-tag fade-in">// credentials</div>
+    <h2 class="section-title fade-in">Certifi<span>cations</span></h2>
+    <div class="section-line fade-in"></div>
+    <div class="certs-grid">
+      <div class="cert-card fade-in">
+        <div class="cert-icon">⚔️</div>
+        <div><div class="cert-name">Mastering Penetration Testing using Kali Linux</div><div class="cert-issuer">EC-Council</div></div>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🔍</div>
+        <div><div class="cert-name">Cyber Threat Intelligence &amp; Hunting (SIEM Analyst)</div><div class="cert-issuer">Externship · IBM QRadar</div></div>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🛡️</div>
+        <div><div class="cert-name">Cyber Security Management Virtual Experience</div><div class="cert-issuer">ANZ Bank</div></div>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">☁️</div>
+        <div><div class="cert-name">Google Cloud Computing Foundations Program</div><div class="cert-issuer">Google</div></div>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🌐</div>
+        <div><div class="cert-name">Introduction to Cybersecurity</div><div class="cert-issuer">Cisco / Coursera</div></div>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">💻</div>
+        <div><div class="cert-name">Web Development Virtual Internship</div><div class="cert-issuer">Bharat Intern</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="max-w">
+    <div class="section-tag fade-in" style="justify-content:center;display:flex">// let's work together</div>
+    <h2 class="section-title fade-in" style="text-align:center">Get In <span>Touch</span></h2>
+    <div class="section-line fade-in" style="margin:0 auto 1.5rem"></div>
+    <div class="available-badge fade-in">
+      <span class="available-dot"></span>
+      Available for new opportunities
+    </div>
+    <p class="contact-tagline fade-in">Whether you need a web assessment, API security review, or just want to talk application security — reach out.</p>
+    <div class="contact-links fade-in">
+      <a href="mailto:adityagudla11@gmail.com" class="contact-link">
+        <span>📧</span> adityagudla11@gmail.com
+      </a>
+      <a href="https://linkedin.com/in/gudlaaditya" target="_blank" class="contact-link">
+        <span>💼</span> linkedin.com/in/gudlaaditya
+      </a>
+      <a href="https://github.com/gudlaaditya" target="_blank" class="contact-link">
+        <span>🐙</span> github.com/gudlaaditya
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Aditya Gudla · Penetration Tester</span>
+  <span style="color:var(--accent);font-family:var(--mono)">Break Things. Fix Things. Repeat.</span>
+</footer>
+
+<script>
+// TYPED EFFECT
+const phrases = [
+  'Penetration Tester',
+  'API Security Engineer',
+  'AppSec Specialist',
+  'OWASP Top 10 Practitioner'
+];
+let pi = 0, ci = 0, deleting = false;
+const el = document.getElementById('typed');
+function type() {
+  const phrase = phrases[pi];
+  if (!deleting) {
+    el.textContent = phrase.substring(0, ci + 1);
+    ci++;
+    if (ci === phrase.length) { deleting = true; setTimeout(type, 2200); return; }
+  } else {
+    el.textContent = phrase.substring(0, ci - 1);
+    ci--;
+    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 45 : 85);
+}
+type();
+
+// SCROLL FADE
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
